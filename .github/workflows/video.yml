@@ -1,0 +1,56 @@
+name: Video
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Fichier scénario
+        default: scenarios/demo.json
+  push:
+    paths: ['scenarios/*.json']
+env:
+  SCENARIO: ${{ inputs.scenario || '' }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      scenes: ${{ steps.p.outputs.scenes }}
+      fichier: ${{ steps.p.outputs.fichier }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - id: p
+        run: |
+          F="$SCENARIO"
+          [ -n "$F" ] || F=$(git diff --name-only --diff-filter=AM HEAD~1 -- 'scenarios/*.json' 2>/dev/null | head -1)
+          [ -n "$F" ] || F=scenarios/demo.json
+          echo "fichier=$F" >> "$GITHUB_OUTPUT"
+          echo "scenes=$(python3 -c 'import json,sys;print(json.dumps(list(range(len(json.load(open(sys.argv[1]))["scenes"])))))' "$F")" >> "$GITHUB_OUTPUT"
+  scene:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        i: ${{ fromJSON(needs.plan.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip}
+      - run: sudo apt-get update && sudo apt-get install -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - run: python studio.py scene "${{ needs.plan.outputs.fichier }}" ${{ matrix.i }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'scene-${{ matrix.i }}', path: build/scene_*.mp4}
+  assembler:
+    needs: [plan, scene]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install "numpy<2" pillow imageio-ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {pattern: scene-*, path: build, merge-multiple: true}
+      - run: python studio.py assembler "${{ needs.plan.outputs.fichier }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: out/*.mp4}
