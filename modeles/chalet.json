@@ -1,0 +1,5 @@
+[{"forme": "cube", "pos": [0,0,1.5], "taille": [6,4,3], "texture": "bois"},
+ {"forme": "cone", "cotes": 4, "pos": [0,0,4.1], "rot": [0,0,45], "taille": [9,6.5,2.2], "texture": "toit"},
+ {"forme": "cube", "pos": [-1.6,-2.02,1.6], "taille": [1,0.1,1], "texture": "lumiere"},
+ {"forme": "cube", "pos": [1.6,-2.02,1.6], "taille": [1,0.1,1], "texture": "lumiere"},
+ {"forme": "cube", "pos": [0,-2.02,1.0], "taille": [1,0.1,2], "texture": "toit"}]

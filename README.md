@@ -29,6 +29,32 @@ Si l'on te donne ce dépôt et un sujet de vidéo :
 Un script Blender personnalisé reçoit en dernier argument un JSON (`W`, `H`, `frames`, `samples`, `out`)
 et doit écrire `out/0000.png`, `0001.png`, etc. S'inspirer de `scripts_3d/paysage.py`.
 
+## Décor de montagne
+Champs facultatifs : `neige` (altitude, 24), `sapins` (1400), `rochers` (160), `chalets` (1), `lac` (true), `graine`,
+`modeles` (liste de `{"fichier": "assets/x.glb", "x": 0, "y": 20, "taille": 1}`).
+Textures : `scripts_3d/textures.py`. Objets : `scripts_3d/objets.py`, à compléter au besoin.
+
 ## Limites
 Pas de GPU sur GitHub : une scène 3D peut prendre plus d'une heure. Les scènes sont calculées en parallèle.
 La 3D est calculée en demi-résolution puis agrandie. La voix utilise edge-tts, un accès non officiel aux voix Microsoft.
+
+## Textures, modèles et objets (scènes `montagne`)
+**Texture** : une ligne dans `textures/bibliotheque.json` (2 couleurs, `echelle` du grain, `rugosite`,
+`relief`, `etirement` et `emission` facultatifs).
+
+**Modèle simple** : `modeles/<nom>.json`, liste de pièces `{"forme", "pos", "taille", "rot", "texture"}`.
+Formes : `cube`, `cylindre`, `cone` (avec `cotes`), `sphere`, `rocher`. Unités en mètres, Z vers le haut.
+
+**Modèle STL** : une IA peut écrire un STL ASCII dans `assets/stl/`, base posée à z = 0.
+Un STL n'a qu'une texture : utiliser un fichier par matière.
+
+**Placement** : champ `objets` de la scène. Il remplace le décor par défaut, donc lister tout ce qu'on veut voir.
+```json
+"objets": [
+  {"modele": "sapin", "nombre": 500, "zone": [-90, 90, 30, 120]},
+  {"modele": "chalet", "position": [8, 62], "rotation": -20},
+  {"stl": "assets/stl/tente.stl", "texture": "toile", "position": [-3, 60], "echelle": 1}
+]
+```
+`zone` = [x_min, x_max, y_min, y_max]. La caméra regarde vers +y depuis y = 0. Le lac est autour de (4, 40).
+`neige` (défaut 22) règle l'altitude de la neige.

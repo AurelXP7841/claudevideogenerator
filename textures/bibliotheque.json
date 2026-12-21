@@ -1,0 +1,11 @@
+{
+ "roche":    {"couleurs": ["#3b332d", "#8a7b6c"], "echelle": 0.25, "rugosite": 0.9, "relief": 1.0},
+ "neige":    {"couleurs": ["#dfe6ee", "#ffffff"], "echelle": 0.8, "rugosite": 0.5, "relief": 0.2},
+ "herbe":    {"couleurs": ["#1f2d0e", "#55682a"], "echelle": 0.6, "rugosite": 0.95, "relief": 0.6},
+ "bois":     {"couleurs": ["#3a2112", "#7a4a27"], "echelle": 3, "rugosite": 0.7, "relief": 0.4, "etirement": [1, 1, 8]},
+ "feuillage":{"couleurs": ["#0b1f10", "#25462a"], "echelle": 4, "rugosite": 0.9, "relief": 1.0},
+ "toit":     {"couleurs": ["#4a1712", "#8a3325"], "echelle": 5, "rugosite": 0.6, "relief": 0.5},
+ "toile":    {"couleurs": ["#b85a14", "#e08a2e"], "echelle": 6, "rugosite": 0.8, "relief": 0.2},
+ "eau":      {"couleurs": ["#06161d", "#0a242c"], "echelle": 0.4, "rugosite": 0.04, "relief": 0.05},
+ "lumiere":  {"couleurs": ["#ffb347", "#ffd27f"], "emission": 6}
+}

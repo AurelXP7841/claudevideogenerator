@@ -1,5 +1,9 @@
 """Paysages 3D réalistes (Blender Cycles) : ocean ou montagne."""
 import bpy, sys, json, math
+from pathlib import Path
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import textures, objets
 from mathutils import noise, Vector
 p = json.loads(sys.argv[-1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -20,20 +24,42 @@ ciel.sun_intensity = 0.3
 fond = w.node_tree.nodes["Background"]
 w.node_tree.links.new(ciel.outputs[0], fond.inputs[0]); fond.inputs[1].default_value = 0.12
 
+def lisse(a, b, x):
+    k = min(1, max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k)
+
+def sol(x, y):
+    """Altitude du terrain : vallée devant, lac, puis montagnes à crêtes."""
+    collines = 1.2 + 1.8 * noise.fractal(Vector((x / 22, y / 22, 2.7)), 1, 2, 5)
+    crete = noise.ridged_multi_fractal(Vector((x / 80, y / 80, .5)), 0.9, 2.1, 9, 1.0, 2.0, noise_basis="PERLIN_ORIGINAL")
+    lac = 5 * (1 - lisse(0.5, 1.2, math.hypot((x - 4) / 20, (y - 40) / 17)))
+    return collines - lac + lisse(75, 190, y + abs(x) * 0.5) * crete * 26
+
 if p["type"] == "montagne":
-    N, T = 300, 240.0
-    verts = []
-    for j in range(N):
-        for i in range(N):
-            x, y = (i / (N - 1) - .5) * T, j / (N - 1) * T
-            h = noise.fractal(Vector((x / 45, y / 45, 0.3)), 0.9, 2.1, 8)
-            verts.append((x, y, abs(h) * 30 * min(1, max(0, (y - 25) / 70))))
+    sys.path.insert(0, str(Path(__file__).parent))
+    import atelier
+    N, X, Y = 500, 360.0, 300.0
+    verts = [((i/(N-1) - .5) * X, j/(N-1) * Y - 10) for j in range(N) for i in range(N)]
+    verts = [(x, y, sol(x, y)) for x, y in verts]
     faces = [(j*N+i, j*N+i+1, (j+1)*N+i+1, (j+1)*N+i) for j in range(N-1) for i in range(N-1)]
     me = bpy.data.meshes.new("t"); me.from_pydata(verts, [], faces)
     for f_ in me.polygons: f_.use_smooth = True
-    me.materials.append(matiere((0.28, 0.22, 0.17), 0.95))
+    # herbe en bas, roche sur les pentes, neige sur les hauteurs
+    for nom in ("herbe", "roche", "neige"): me.materials.append(atelier.texture(nom))
+    for f_ in me.polygons:
+        z = f_.center.z + 4 * noise.noise(f_.center / 6)
+        pente = 1 - f_.normal.z
+        f_.material_index = 2 if z > p.get("neige", 22) and pente < 0.45 else 1 if pente > 0.22 or z > 13 else 0
     s.collection.objects.link(bpy.data.objects.new("terrain", me))
-    hauteur = 9
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(4, 40, -0.4))
+    eau = bpy.context.object; eau.scale = (60, 50, 1); eau.data.materials.append(atelier.texture("eau"))
+    for o in p.get("objets", [
+            {"modele": "sapin", "nombre": 500, "zone": [-90, 90, 30, 120]},
+            {"modele": "sapin", "nombre": 6, "zone": [-20, -9, 18, 30], "graine": 4},
+            {"modele": "rocher", "nombre": 120, "zone": [-35, 35, 12, 70]},
+            {"modele": "chalet", "position": [8, 62], "rotation": -20},
+            {"stl": "assets/stl/tente.stl", "texture": "toile", "position": [-3, 60], "rotation": 30}]):
+        atelier.placer(o, sol)
+    hauteur = 12
 else:
     bpy.ops.mesh.primitive_plane_add()
     o = bpy.context.object
@@ -48,7 +74,7 @@ else:
 
 cam = bpy.data.cameras.new("c"); cam.lens = 28; cam.clip_end = 2000
 c = bpy.data.objects.new("c", cam); s.collection.objects.link(c); s.camera = c
-c.rotation_euler = (math.radians(91), 0, 0)
+c.rotation_euler = (math.radians(92), 0, 0)
 for f, y in ((1, 0), (p["frames"], 8)):
     c.location = (0, y, hauteur); c.keyframe_insert("location", frame=f)
 
