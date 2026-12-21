@@ -1,0 +1,10 @@
+{
+  "format": "short",
+  "voix": "fr-FR-VivienneMultilingualNeural",
+  "scenes": [
+    {"type": "ocean", "duree": 4, "ambiance": "vagues", "soleil": 5,
+     "texte": "Chaque soir, le soleil descend lentement sur l'océan."},
+    {"type": "montagne", "duree": 4, "ambiance": "vent", "soleil": 22, "azimut": 110,
+     "texte": "Et très loin de là, les montagnes s'endorment à leur tour."}
+  ]
+}
